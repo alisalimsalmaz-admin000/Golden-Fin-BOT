@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>AqCoin KG 💎</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app" id="app">
+
+    <!-- ── ШАПКА ─────────────────────────────────────── -->
+    <header class="topbar">
+      <div class="logo">
+        <!-- SVG логотип -->
+        <svg class="logo-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="17" fill="url(#logoGrad)" stroke="rgba(198,172,86,0.4)" stroke-width="1.5"/>
+          <text x="18" y="24" text-anchor="middle" font-size="16" font-weight="800" font-family="Syne" fill="#fff">₭</text>
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1a3a2a"/>
+              <stop offset="100%" stop-color="#0d2419"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="logo-text">Aq<span class="logo-coin">Coin</span></span>
+        <span class="logo-kg">KG</span>
+      </div>
+      <div class="topbar-right">
+        <div class="xp-pill" id="topXpPill">0 XP</div>
+        <div class="avatar" id="userAvatar">AC</div>
+      </div>
+    </header>
+
+    <!-- ── ЭКРАН 1: ДАШБОРД ───────────────────────────── -->
+    <section class="screen active" id="screen-dashboard">
+
+      <div class="balance-card">
+        <div class="balance-label">Текущий баланс</div>
+        <div class="balance-amount">
+          <span id="balanceAmt">0</span>
+          <span class="currency">с</span>
+        </div>
+        <div class="balance-prediction" id="balancePrediction">
+          🔮 Добавь транзакции для прогноза
+        </div>
+        <!-- Кнопка FinBot прямо на карточке -->
+        <button class="finbot-btn" onclick="switchTab('chat')">
+          <span class="finbot-icon">🤖</span>
+          Спросить FinBot
+        </button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card income-card">
+          <div class="stat-icon">↑</div>
+          <div class="stat-title">Доходы / мес</div>
+          <div class="stat-val income" id="statIncome">+0 с</div>
+          <div class="stat-sub" id="statMonthLabel">Апрель 2026</div>
+        </div>
+        <div class="stat-card expense-card">
+          <div class="stat-icon">↓</div>
+          <div class="stat-title">Расходы / мес</div>
+          <div class="stat-val expense" id="statExpense">−0 с</div>
+          <div class="stat-sub">этот месяц</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Последние транзакции</div>
+        <div class="see-all" onclick="switchTab('add')">+ добавить</div>
+      </div>
+      <div class="tx-list" id="txList">
+        <div class="empty-state">
+          <div class="empty-icon">💳</div>
+          Нет транзакций. Нажми «+ добавить»!
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── ЭКРАН 2: ДОБАВИТЬ ТРАНЗАКЦИЮ ──────────────── -->
+    <section class="screen" id="screen-add">
+
+      <div class="add-card">
+        <div class="add-title">Новая транзакция</div>
+
+        <div class="type-toggle">
+          <div class="type-btn active expense" data-type="expense" id="btnExpense"
+               onclick="selectType('expense')">↓ Расход</div>
+          <div class="type-btn income" data-type="income" id="btnIncome"
+               onclick="selectType('income')">↑ Доход</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="txDesc">Описание</label>
+          <input class="form-input" id="txDesc"
+                 placeholder="Например: маршрутка 30 с"
+                 oninput="aiClassify(this.value)" autocomplete="off" />
+          <div class="ai-tag" id="aiTag">
+            🤖 AI определил: <strong id="aiCatLabel">—</strong>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="txAmount">Сумма (с)</label>
+          <div class="amount-input-wrap">
+            <span class="amount-prefix">с</span>
+            <input class="form-input amount-input" id="txAmount"
+                   type="number" min="1" placeholder="500" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Категория</label>
+          <div class="cat-grid" id="catGrid">
+            <!-- Заполняется динамически по типу -->
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="addTransaction()">
+          Добавить транзакцию ✓
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ── ЭКРАН 3: ПРОГНОЗ ───────────────────────────── -->
+    <section class="screen" id="screen-forecast">
+
+      <div class="forecast-card" id="forecastCard">
+        <div class="forecast-icon" id="forecastIcon">🔮</div>
+        <div class="forecast-title" id="forecastTitle">Прогноз</div>
+        <div class="forecast-days" id="forecastDays">—</div>
+        <div class="forecast-sub" id="forecastSub">Добавь транзакции для расчёта</div>
+      </div>
+
+      <div class="forecast-bar-wrap">
+        <div class="forecast-bar-labels">
+          <span>Сегодня</span>
+          <span id="forecastEndDate">—</span>
+        </div>
+        <div class="forecast-progress">
+          <div class="forecast-fill" id="forecastFill" style="width:100%"></div>
+        </div>
+      </div>
+
+      <div class="forecast-stats">
+        <div class="fstat-card">
+          <div class="fstat-label">В день</div>
+          <div class="fstat-val" id="fstatDaily">0 с</div>
+        </div>
+        <div class="fstat-card">
+          <div class="fstat-label">В неделю</div>
+          <div class="fstat-val" id="fstatWeekly">0 с</div>
+        </div>
+        <div class="fstat-card">
+          <div class="fstat-label">В месяц</div>
+          <div class="fstat-val" id="fstatMonthly">0 с</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Топ расходов по категориям</div>
+      </div>
+      <div id="catBreakdown" class="cat-breakdown">
+        <div class="empty-state"><div class="empty-icon">📊</div>Нет данных</div>
+      </div>
+
+    </section>
+
+    <!-- ── ЭКРАН 4: ДОСТИЖЕНИЯ ────────────────────────── -->
+    <section class="screen" id="screen-achievements">
+
+      <div class="streak-card">
+        <div class="streak-flame">🔥</div>
+        <div class="streak-info">
+          <div class="streak-num" id="streakNum">0</div>
+          <div class="streak-label">дней финансовой дисциплины</div>
+        </div>
+        <div class="streak-right">
+          <div class="rank-badge" id="rankBadge">🥉 Новичок</div>
+        </div>
+      </div>
+
+      <div class="xp-bar-wrap">
+        <div class="xp-row">
+          <div class="xp-label">Ранг: <strong id="levelName">Новичок</strong></div>
+          <div class="xp-val" id="xpVal">0 / 500 XP</div>
+        </div>
+        <div class="xp-bar">
+          <div class="xp-fill" id="xpFill" style="width:0%"></div>
+        </div>
+        <div class="xp-next" id="xpNext">До следующего ранга: 500 XP</div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Достижения</div>
+        <div class="see-all" id="achCount">0 / 14</div>
+      </div>
+
+      <div class="ach-grid" id="achGrid"></div>
+
+    </section>
+
+    <!-- ── ЭКРАН 5: AI ЧАТБОТ ─────────────────────────── -->
+    <section class="screen" id="screen-chat">
+      <div class="chat-wrap">
+
+        <div class="chat-header-info">
+          <div class="chat-bot-avatar">🤖</div>
+          <div>
+            <div class="chat-bot-name">AqCoin FinBot</div>
+            <div class="chat-bot-status">• Онлайн — твой финансовый советник</div>
+          </div>
+        </div>
+
+        <div class="suggestions">
+          <div class="sugg-btn" onclick="sendSuggestion('Как мне больше экономить?')">💡 Советы по экономии</div>
+          <div class="sugg-btn" onclick="sendSuggestion('Оцени мои расходы за этот месяц и дай анализ')">📊 Анализ расходов</div>
+          <div class="sugg-btn" onclick="sendSuggestion('Как правильно вести бюджет студенту в Бишкеке?')">🎓 Бюджет студента</div>
+          <div class="sugg-btn" onclick="sendSuggestion('Какие у меня основные финансовые проблемы?')">🔍 Мои проблемы</div>
+          <div class="sugg-btn" onclick="sendSuggestion('Дай мне план накопления на следующий месяц')">📅 План накоплений</div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg bot">
+            👋 Привет! Я <strong>AqCoin FinBot</strong> — твой личный финансовый помощник от команды Golden.<br><br>
+            Я вижу твой баланс и все транзакции. Могу помочь: анализировать траты, давать советы по экономии, оценивать нужность покупок и строить финансовые планы. Спрашивай! 💎
+          </div>
+        </div>
+
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput"
+                 placeholder="Напиши вопрос FinBot..."
+                 onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(); }" />
+          <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ── НИЖНЯЯ НАВИГАЦИЯ ──────────────────────────────── -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-screen="dashboard" onclick="switchTab('dashboard')">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">Дашборд</div>
+    </div>
+    <div class="nav-item" data-screen="add" onclick="switchTab('add')">
+      <div class="nav-icon add-nav-icon">＋</div>
+      <div class="nav-label">Добавить</div>
+    </div>
+    <div class="nav-item" data-screen="forecast" onclick="switchTab('forecast')">
+      <div class="nav-icon">🔮</div>
+      <div class="nav-label">Прогноз</div>
+    </div>
+    <div class="nav-item" data-screen="achievements" onclick="switchTab('achievements')">
+      <div class="nav-icon">🏆</div>
+      <div class="nav-label">Достижения</div>
+    </div>
+    <div class="nav-item" data-screen="chat" onclick="switchTab('chat')">
+      <div class="nav-icon">🤖</div>
+      <div class="nav-label">FinBot</div>
+    </div>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
