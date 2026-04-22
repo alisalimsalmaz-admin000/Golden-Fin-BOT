@@ -8,7 +8,7 @@
 
 /* ── 1. КОНФИГУРАЦИЯ ────────────────────────────────── */
 
-const GROQ_API_KEY = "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";
+const GROQ_API_KEY = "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";
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODEL   = "meta-llama/llama-4-scout-17b-16e-instruct";
 
